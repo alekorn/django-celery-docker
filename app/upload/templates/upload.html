@@ -32,7 +32,7 @@
 
 <hr>
 <h3>Celery:</h3>
-<p>status: {% if celery_ok %}<span style="color: green;">OK</span>{% else %}<span style="color: red;">FAIL</span>{% endif %}</p>
-<p>details: {{ celery_msg }}</p>
+<p>worker: {% if celery_ok %}<span style="color: green;">OK</span>{% else %}<span style="color: red;">FAIL</span>{% endif %} — {{ celery_msg }}</p>
+<p>beat: {% if beat_ok %}<span style="color: green;">OK</span>{% else %}<span style="color: red;">FAIL</span>{% endif %} — {{ beat_msg }}</p>
 
 {% endblock %}

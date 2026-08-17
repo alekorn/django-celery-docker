@@ -13,8 +13,12 @@ services:
       - 8000
     env_file:
       - ./.env.prod
+    environment:
+      - CELERY_BROKER=amqp://guest@rabbitmq:5672//
+      - CELERY_BACKEND=rpc://
     depends_on:
       - db
+      - rabbitmq
     restart: always
 
   rabbitmq:
@@ -32,6 +36,9 @@ services:
     #   replicas: 3
     env_file:
       - ./.env.prod
+    environment:
+      - CELERY_BROKER=amqp://guest@rabbitmq:5672//
+      - CELERY_BACKEND=rpc://
     depends_on:
       - rabbitmq
 
@@ -42,6 +49,9 @@ services:
     command: celery -A core beat -l info
     env_file:
       - ./.env.prod
+    environment:
+      - CELERY_BROKER=amqp://guest@rabbitmq:5672//
+      - CELERY_BACKEND=rpc://
     depends_on:
       - celery
 

@@ -145,3 +145,10 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
+
+CELERY_BEAT_SCHEDULE = {
+    'test-task-every-5-minutes': {
+        'task': 'upload.tasks.test_task',
+        'schedule': 300.0,
+    },
+}

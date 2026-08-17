@@ -24,17 +24,33 @@ def check_celery_status():
         return False, f"Error: {str(e)}"
 
 
+def check_celery_beat_status():
+    if not CELERY_AVAILABLE or celery_app is None:
+        return False, "Celery not configured"
+    try:
+        inspector = celery_app.control.inspect()
+        scheduled = inspector.scheduled()
+        if scheduled is not None:
+            return True, f"Active ({sum(len(v) for v in scheduled.values())} scheduled)"
+        return False, "No response from beat"
+    except Exception as e:
+        return False, f"Error: {str(e)}"
+
+
 def image_upload(request):
     db_backend = connection.vendor
     db_name = connection.settings_dict['NAME']
     debug = True if DEBUG else False
     celery_ok, celery_msg = check_celery_status()
+    beat_ok, beat_msg = check_celery_beat_status()
     context = {
         "debug": debug,
         "db_name": db_name,
         "db_backend": db_backend,
         "celery_ok": celery_ok,
         "celery_msg": celery_msg,
+        "beat_ok": beat_ok,
+        "beat_msg": beat_msg,
     }
     image_file = request.FILES.get("image_file")
     if request.method == "POST" and image_file:
