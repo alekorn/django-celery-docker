@@ -1,0 +1,91 @@
+services:
+  web:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.prod 
+    command: gunicorn core.wsgi:application --bind 0.0.0.0:8000
+    volumes:
+      - static_volume:/app/staticfiles
+      # use volume or mount
+      - media_volume:/app/mediafiles
+      # - ./app/mediafiles:/app/mediafiles
+    expose:
+      - 8000
+    env_file:
+      - ./.env.prod
+    depends_on:
+      - db
+    restart: always
+
+  rabbitmq:
+    restart: always
+    image: rabbitmq:3.9-alpine
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  celery:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.prod 
+    command: celery -A core.celery worker --pool=prefork -l info
+    # deploy:
+    #   replicas: 3
+    env_file:
+      - ./.env.prod
+    depends_on:
+      - rabbitmq
+
+  celerybeat:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.prod 
+    command: celery -A core beat -l info
+    env_file:
+      - ./.env.prod
+    depends_on:
+      - celery
+
+  flower:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.prod 
+    command: celery flower -A core --port=5555 --broker=amqp://guest@rabbitmq:5672// --result-backend=rpc://
+    ports:
+      - 5555:5555
+    env_file:
+      - ./.env.prod
+    environment:
+      - CELERY_BROKER=amqp://guest@rabbitmq:5672//
+      - CELERY_BACKEND=rpc://
+      - FLOWER_PERSISTENT=True
+      # - FLOWER_BASIC_AUTH=username:password
+    depends_on:
+      - web
+      - rabbitmq
+      - celery
+  db:
+    image: postgres:17-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    env_file:
+      - ./.env.prod.db
+    restart: always
+  nginx:
+    build: ./nginx
+    volumes:
+      - static_volume:/app/staticfiles
+      # use volume or mount
+      - media_volume:/app/mediafiles
+      # - ./app/mediafiles:/app/mediafiles
+    ports:
+      - 1234:80
+    depends_on:
+      - web
+    restart: always
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  static_volume:
+  # use volume or mount
+  media_volume:
+  
