@@ -1,4 +1,4 @@
-# Dockerizing Django with Postgres, Gunicorn, and Nginx
+# Dockerizing Django with Postgres, Celery, Gunicorn, and Nginx
 A project template based on a compilation of development experience using Django, Postgres, Nginx and Docker.
 
 ## Usage Docker
